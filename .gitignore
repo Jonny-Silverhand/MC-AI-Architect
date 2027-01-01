@@ -1,0 +1,10 @@
+/build/
+/dist/
+/local/
+/work/
+/汐庭/
+*.zip
+*.jar
+*.class
+*.log
+.env*
