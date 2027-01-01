@@ -58,6 +58,7 @@ final class InterfaceTest {
                 case "less" -> "-";case "more" -> "+";case "scan" -> t==null?"勘察 97×97":"调整选框";
                 case "mode" -> Desk.ai?"切到桌面":"切到自动";case "close" -> "X";case "check" -> "权限";
                 case "near" -> "中心区";case "reset" -> "重选";case "status" -> "进度";
+                case "materials" -> "材料库";
                 case "pause" -> "暂停";case "info" -> "边界";case "build" -> "启用工地";
                 case "stop" -> "停止";default -> "发送";
             };

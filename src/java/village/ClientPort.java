@@ -15,6 +15,8 @@ import net.minecraft.world.phys.AABB;
 final class ClientPort implements LiveProject.Port {
     private final ClientLevel world;
     private final ClientPacketListener link;
+    private final Materials library;
+    @Override public Materials materials(){return library;}
     private final Map<String,BlockStateParser.BlockResult> parsed = new HashMap<>();
     private final Map<BlockState,String> names = new IdentityHashMap<>();
     private net.minecraft.world.level.chunk.LevelChunk column;
@@ -31,9 +33,10 @@ final class ClientPort implements LiveProject.Port {
         return names.computeIfAbsent(s,BlockStateParser::m_116769_);
     }
 
-    ClientPort(ClientLevel world, ClientPacketListener link) {
+    ClientPort(ClientLevel world, ClientPacketListener link,Materials library) {
         this.world = world;
         this.link = link;
+        this.library=library;
     }
 
     private boolean creative() {
@@ -54,11 +57,15 @@ final class ClientPort implements LiveProject.Port {
             if (!visible(verb)) throw new IllegalStateException("指令树缺少 /"+verb+"，请确认权限");
         }
     }
-    private static BlockStateParser.BlockResult parse(String name) {
+    private BlockStateParser.BlockResult parse(String name) {
         try {
             var result = BlockStateParser.m_245437_(BuiltInRegistries.f_256975_.m_255303_(),name,false);
             if (result.f_234748_().m_155947_() || result.f_234748_().m_60795_())
                 throw new IllegalArgumentException("不支持空气或方块实体 " + name);
+            if(!name.startsWith("minecraft:") && (!library.allows(name) ||
+                !MaterialScanner.usable(result.f_234748_()) ||
+                !result.f_234748_().m_60734_().m_245993_(world.m_246046_())))
+                throw new IllegalArgumentException("模组材料不可用 "+name);
             return result;
         } catch (CommandSyntaxException e) {
             throw new IllegalArgumentException("客户端不认识该方块或属性 " + name);
@@ -72,7 +79,7 @@ final class ClientPort implements LiveProject.Port {
     }
 
     @Override public int missing(Plan.Step s) {
-        var target = parsed.computeIfAbsent(s.block(),ClientPort::parse);
+        var target = parsed.computeIfAbsent(s.block(),this::parse);
         int missing = 0;
         for (int x=s.x(); x<=s.x2(); x++) for (int z=s.z(); z<=s.z2(); z++) {
             var chunk = Survey.loaded(world,x,z);
@@ -95,6 +102,17 @@ final class ClientPort implements LiveProject.Port {
         return missing;
     }
 
+    @Override public void beforeSend(Plan.Step s) {
+        if(s.block().startsWith("minecraft:"))return;
+        var state=parsed.computeIfAbsent(s.block(),this::parse).f_234748_();
+        var use=library.items.get(Survey.id(state)).tags().use();
+        for(int x=s.x();x<=s.x2();x++)for(int z=s.z();z<=s.z2();z++)for(int y=s.y();y<=s.y2();y++){
+            var pos=new BlockPos(x,y,z);
+            if(!state.m_60710_(world,pos) || ((use.equals("座椅")||use.equals("桌台")||s.block().endsWith("_rug"))
+                && world.m_8055_(new BlockPos(x,y-1,z)).m_60795_()))
+                throw new IllegalStateException("冲突，材料需要支撑或放置条件不符 "+s.block());
+        }
+    }
     @Override public void send(String command) {
         var mc = Minecraft.m_91087_();
         if (mc.f_91073_ != world || mc.m_91403_() != link || !link.m_6198_()

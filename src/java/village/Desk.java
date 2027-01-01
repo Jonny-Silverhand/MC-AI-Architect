@@ -90,6 +90,10 @@ final class Desk {
         String text=raw.strip();
         if(text.isBlank())return;
         add("我",text);
+        if(text.equals("材料库") || text.equals("材料") || text.startsWith("材料 ")){
+            ClientCommands.browse(text.startsWith("材料 ")?text.substring(3):"");
+            return;
+        }
         String action=intent(text);
         if(action.startsWith("scan:")) {
             int r=Integer.parseInt(action.substring(5));

@@ -49,7 +49,7 @@ if ($LASTEXITCODE) {throw 'Compile failed'}
 if ($LASTEXITCODE) {throw 'Tests did not compile'}
 & "$Jdk\bin\java.exe" -ea -cp "$testOut;$classes;$cp" village.WorkshopTest "$out\demo\plan.json"
 if ($LASTEXITCODE) {throw 'Tests failed'}
-$jar = Join-Path $package 'mcai-village-1.20.1-1.3.1.jar'
+$jar = Join-Path $package 'mcai-village-1.20.1-1.4.0.jar'
 & "$Jdk\bin\jar.exe" --create --file $jar -C $classes . -C "$PSScriptRoot\src\resources" .
 if ($LASTEXITCODE) {throw 'Packaging failed'}
 Get-FileHash -LiteralPath $jar

@@ -10,6 +10,10 @@ const stamp={session:'example',revision:7,phase:'DESKTOP'};
 const data={...stamp,updated:Date.now(),expires:Date.now()+10000,mode:'desktop',canAuto:false};
 function put(name,obj){writeFileSync(join(dir,name+'.json'),JSON.stringify(obj));}
 put('state',data);
+put('materials',{session:'old',items:[]});
+assert.throws(()=>live(dir,'materials'));
+put('materials',{session:stamp.session,items:[{id:'quark:limestone_bricks'},{id:'mcwwindows:oak_window2'}]});
+assert.equal(live(dir,'materials','window')[0].id,'mcwwindows:oak_window2');
 put('scene',{...stamp,context:{requirements:['保留岸边的树']}});
 assert.equal(live(dir,'status').active,true);
 assert.deepEqual(live(dir,'scene').context.requirements,['保留岸边的树']);

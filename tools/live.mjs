@@ -15,6 +15,11 @@ export function live(dir,op,arg){
   const active=Date.now()-state.updated<12000 && state.phase!=='CLOSED' && Date.now()<state.expires;
   if(op==='status')return {...state,active};
   assert(active,'没有活动工地，或客户端暂时没有响应。');
+  if(op==='materials'){
+    const data=read(join(dir,'materials.json'));
+    assert(data.session===state.session,'材料库不属于当前工地。');
+    return data.items.filter(item=>!arg || JSON.stringify(item).includes(arg));
+  }
   const packet={session:state.session,revision:state.revision,op};
   if(op==='scene'){
     const data=read(join(dir,'scene.json'));

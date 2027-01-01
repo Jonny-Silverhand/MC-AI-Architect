@@ -7,6 +7,8 @@ import com.google.gson.*;
 
 final class FieldTest {
     static class Ground implements LiveProject.Port {
+        final Materials lib=MaterialsTest.sample();
+        public Materials materials(){return lib;}
         final Field.Lot lot;
         final List<String> sent=new ArrayList<>();
         final Map<Plan.Cell,String> placed=new HashMap<>();
@@ -105,6 +107,8 @@ final class FieldTest {
         check(Architect.parse("{\"action\":\"ask\",\"boxes\":[],\"message\":\"test\"}").action().equals("ask"));
         p=new LiveProject(lot,terrain,port,true,"看水岸的位置选址",dir,model,()->clock);
         waitPhase("THINK");
+        check(model.input.contains("mcwwindows:oak_window2") && model.input.contains("materials"));
+        check(read("materials").get("session").getAsString().equals(p.id));
         check(model.input.contains("minecraft:water") && model.input.contains("看水岸的位置选址") && !model.input.contains(p.id));
         var first=model.pending;
         p.steer("改为朝西");
@@ -117,18 +121,19 @@ final class FieldTest {
         waitPhase("BUILD");steps(1);check(port.sent.size()==1);
         p.steer("保留木色屋顶");steps(7);
         check(port.sent.size()==1 && model.input.contains("minecraft:stone_bricks") && model.input.contains("保留木色屋顶"));
-        model.stage("post 5 0 1 oak_log");
+        model.stage("post 5 0 1 quark:limestone_bricks");
         waitPhase("BUILD");waitPhase("THINK");
-        check(port.sent.size()==2 && model.input.contains("minecraft:oak_log") && model.input.contains("回读通过"));
+        check(port.sent.size()==2 && port.sent.get(1).endsWith("quark:limestone_bricks keep") && model.input.contains("回读通过"));
         var other=model.pending;
         p.control("take");steps(6);
         check(other.cancelled && !p.automatic());waitPhase("DESKTOP");
         var packet=read("scene");
         packet.remove("context");packet.addProperty("op","reply");
-        packet.add("reply",JsonParser.parseString("{\"action\":\"build\",\"message\":\"加廊柱\",\"boxes\":[\"post 6 0 1 spruce_log\"]}"));
+        packet.add("reply",JsonParser.parseString("{\"action\":\"build\",\"message\":\"放窗户\",\"boxes\":[\"post 6 0 1 mcwwindows:oak_window2[facing=east]\"]}"));
         var stale=packet.deepCopy();stale.addProperty("revision",1);submit(stale);
         check(port.sent.size()==2 && read("state").get("phase").getAsString().equals("DESKTOP"));
         submit(packet);waitPhase("BUILD");waitPhase("DESKTOP");check(port.sent.size()==3);
+        check(port.sent.get(2).endsWith("mcwwindows:oak_window2[facing=east] keep"));
         submit(packet);check(port.sent.size()==3);
         p.control("auto");steps(6);check(p.automatic());
         model.stage("post 7 0 2 stone");waitPhase("BUILD");

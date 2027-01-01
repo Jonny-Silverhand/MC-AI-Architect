@@ -26,6 +26,7 @@ final class WorkshopScreen extends Screen {
     private String title(String id) {
         return switch (id) {
             case "mode" -> Desk.auto()?"切到桌面":"切到自动";
+            case "materials" -> "材料库";
             case "close" -> "X";
             case "less" -> "-";
             case "more" -> "+";
@@ -109,6 +110,7 @@ final class WorkshopScreen extends Screen {
             case "pause" -> ClientCommands.live.control(ClientCommands.live.paused()?"resume":"pause");
             case "send" -> send();
             case "mode" -> Desk.toggle();
+            case "materials" -> ClientCommands.browse("");
             case "build" -> confirm();
             default -> ClientCommands.act(id,0);
         }
@@ -121,7 +123,7 @@ final class WorkshopScreen extends Screen {
         boolean auto=Desk.ai;
         String brief=Desk.brief;
         String body=area.bounds()+"。本机工地接口可读取现场、在框内分段放置。"+
-            (auto?"向 Codex 发送要求、相对方块和外围 6 格地表，最多 20 轮，消耗额度。":"仅桌面对话接手。")+
+            (auto?"向 Codex 发送要求、建材候选、相对方块和外围 6 格地表，最多 20 轮，消耗额度。":"仅桌面对话接手。")+
             "限一小时、16384 格。关闭面板继续，停止不回滚。"+
             (brief.isBlank()?"等待新要求。":"要求："+(brief.length()>60?brief.substring(0,60)+"…":brief));
         mc.m_91152_(new ConfirmScreen(ok-> {

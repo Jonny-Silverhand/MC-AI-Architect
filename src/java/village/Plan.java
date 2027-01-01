@@ -62,6 +62,9 @@ final class Plan {
         return e.getAsInt();
     }
     static Plan parse(String text, Site site) {
+        return parse(text,site,Materials.EMPTY);
+    }
+    static Plan parse(String text, Site site, Materials materials) {
         JsonObject data = JsonParser.parseString(text).getAsJsonObject();
         if (!data.keySet().equals(Set.of("version","scan","dimension","steps"))
             || number(data.get("version")) != 1 || !site.id.equals(data.get("scan").getAsString())
@@ -76,7 +79,8 @@ final class Plan {
             if (a.size() != 7) throw new IllegalArgumentException("每批需要两端坐标和方块");
             String block = a.get(6).getAsString();
             var m = STATE.matcher(block);
-            if (block.length() > 140 || !m.matches() || !MATERIAL.matcher(m.group(1)).matches()
+            boolean vanilla=m.matches() && MATERIAL.matcher(m.group(1)).matches();
+            if (block.length() > 140 || (!vanilla && !materials.allows(block))
                 || block.contains("waterlogged=true") || block.contains("powered=true"))
                 throw new IllegalArgumentException("方块或属性不在许可列表，第 " + (steps.size()+1) + " 批");
             var s = new Step(number(a.get(0)),number(a.get(1)),number(a.get(2)),

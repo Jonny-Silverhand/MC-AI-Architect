@@ -71,6 +71,7 @@ public final class WorkshopTest {
         demo(java.nio.file.Path.of(args[0]));
         InterfaceTest.run(java.nio.file.Path.of(args[0]).getParent());
         CacheTest.run(java.nio.file.Path.of(args[0]).getParent());
+        MaterialsTest.run(java.nio.file.Path.of(args[0]).getParent());
         new FieldTest(java.nio.file.Path.of(args[0]).getParent()).exercise();
         loaded.set(0,289);
         var p = plan(floor+","+single);

@@ -139,6 +139,9 @@ final class Field {
 
     // Only one construction increment. Support posts follow the actual terrain rather than a guessed floor.
     Plan stage(List<String> lines) {
+        return stage(lines,Materials.EMPTY);
+    }
+    Plan stage(List<String> lines,Materials materials) {
         if(lines.isEmpty() || lines.size()>40)throw new IllegalArgumentException("每段需要 1 到 40 项放置操作。");
         List<List<Object>> rows=new ArrayList<>();
         for(String line:lines) {
@@ -163,9 +166,9 @@ final class Field {
             for(int y=v[1];y<=v[4];y++)for(int z=v[2];z<=v[5];z++)for(int x=v[0];x<=v[3];x++)
                 if(block(x,y,z)!=null)throw new IllegalArgumentException("相对位置 "+x+" "+y+" "+z+" 已有 "+block(x,y,z));
             rows.add(List.of(lot.x+v[0],lot.y+v[1],lot.z+v[2],lot.x+v[3],lot.y+v[4],lot.z+v[5],
-                id.startsWith("minecraft:")?id:"minecraft:"+id));
+                id.contains(":")?id:"minecraft:"+id));
         }
-        Plan plan=Plan.parse(new Gson().toJson(Map.of("version",1,"scan",lot.site.id(),"dimension",lot.site.dimension(),"steps",rows)),lot.site);
+        Plan plan=Plan.parse(new Gson().toJson(Map.of("version",1,"scan",lot.site.id(),"dimension",lot.site.dimension(),"steps",rows)),lot.site,materials);
         if(plan.blocks>1024)throw new IllegalArgumentException("本段超过 1024 格。");
         return plan;
     }

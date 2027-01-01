@@ -12,7 +12,10 @@ final class LiveProject {
     static final Path DIR=Path.of("D:\\MC_AI_GPT\\local\\live");
     private static final Gson JSON=new Gson();
     enum Phase { READ, DESKTOP, THINK, VERIFY, BUILD, PAUSED, CLOSED }
-    interface Port extends Runner.Port,Field.Reader { void requireAccess(Plan p); }
+    interface Port extends Runner.Port,Field.Reader {
+        void requireAccess(Plan p);
+        default Materials materials(){return Materials.EMPTY;}
+    }
     interface Model {
         boolean done();
         Architect.Reply receive();
@@ -50,6 +53,7 @@ final class LiveProject {
         Files.createDirectories(dir);
         until=now()+3600000L;
         if(!brief.isBlank())instructions.add(brief);
+        write("materials.json",Map.of("session",id,"items",port.materials().items.values()));
         read("已授权 "+lot.bounds()+"。"+(ai?"自动设计，桌面可随时接手。":"等待桌面对话接手。"));
         publish();
     }
@@ -171,7 +175,11 @@ final class LiveProject {
         ctx.put("changedCells",changes);
         ctx.put("lastAttempt",lastRows);
         ctx.put("journal",journal);
-        ctx.put("scene",current.describe());
+        var scene=current.describe();
+        ctx.put("scene",scene);
+        var nearby=new ArrayList<String>();
+        for(Object name:(Collection<?>)scene.get("palette"))nearby.add(name.toString());
+        ctx.put("materials",port.materials().recommend(String.join(" ",instructions),nearby,stages));
         if(!auto)transition(Phase.DESKTOP,"现场已更新，等待桌面设计。");
         else if(instructions.isEmpty())pause("请在输入框说出你想建什么。");
         else if(calls>=MAX_CALLS) {auto=false;transition(Phase.DESKTOP,"已达本次自动设计轮次上限，桌面仍可接手。");}
@@ -207,7 +215,7 @@ final class LiveProject {
         }
         lastRows=candidate.boxes();
         try {
-            Plan plan=sampling.stage(lastRows);
+            Plan plan=sampling.stage(lastRows,port.materials());
             if(reserved+plan.blocks>MAX_BLOCKS){pause("已达到授权的方块上限。");return;}
             port.requireAccess(plan);
             runner=new Runner(plan,port);
@@ -229,7 +237,7 @@ final class LiveProject {
             remember("第 "+stages+" 段回读通过，"+runner.plan.blocks+" 格。");
             read("第 "+stages+" 段已核对，重新观察周围。");
         } catch(IllegalStateException ex) {
-            if(ex.getMessage()!=null && ex.getMessage().startsWith("冲突"))replan("现场出现新的障碍。");
+            if(ex.getMessage()!=null && ex.getMessage().startsWith("冲突"))replan(ex.getMessage());
             else throw ex;
         }
     }

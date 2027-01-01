@@ -40,6 +40,7 @@ final class Panel {
         edit=new Area(right,bottom-67,rw-48,21);
         history=new Area(right,y+56,rw,bottom-72-y-56);
         buttons.put("mode",new Area(x+w-114,y+6,82,18));
+        buttons.put("materials",new Area(x+w-169,y+6,49,18));
         buttons.put("close",new Area(x+w-26,y+6,18,18));
         buttons.put("less",new Area(x+rail-57,y+33,14,16));
         buttons.put("more",new Area(x+rail-21,y+33,14,16));
@@ -70,7 +71,7 @@ final class Panel {
         g.fill(x+15,y+16,4,5,BASE);
         g.text("村落工坊",x+31,y+11,LIGHT);
         g.fill(x+86,y+13,4,4,percent>=0?GOLD:GREEN);
-        g.text(g.fit(state,w-216),x+95,y+11,GREEN);
+        g.text(g.fit(state,w-270),x+95,y+11,GREEN);
         g.text("半径",x+8,y+37,MUTED);
         g.center(""+radius,new Area(x+rail-43,y+33,22,16),LIGHT);
         g.text(ai?"自动设计":"桌面接手",right,y+38,ai?GOLD:LIGHT);

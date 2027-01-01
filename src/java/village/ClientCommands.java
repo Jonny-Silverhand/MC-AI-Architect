@@ -181,10 +181,15 @@ public final class ClientCommands {
             reset();
             world = mc.f_91073_;
             link = mc.m_91403_();
-            port = new ClientPort(world,link);
+            var materials=MaterialScanner.scan(world,folder());
+            port = new ClientPort(world,link,materials);
             restoreSurvey(storage(mc));
+            Desk.note("智能材料库已就绪，模组建材 "+materials.items.size()+" 种。点击「材料库」查看。");
         }
         return true;
+    }
+    static void browse(String query){
+        if(port!=null)Desk.note(port.materials().browse(query));
     }
     static int act(String action, int value) {
         if(!attach())return 0;

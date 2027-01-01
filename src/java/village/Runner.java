@@ -5,6 +5,7 @@ final class Runner {
     interface Port {
         // Throw on any conflict, including an unloaded chunk or unavailable command.
         int missing(Plan.Step step);
+        default void beforeSend(Plan.Step step){}
         void send(String command);
     }
 
@@ -38,6 +39,7 @@ final class Runner {
                 if (ms-sentAt >= 10000) throw new IllegalStateException("等待方块同步超时，未重发。位置 " + step.pos());
                 return false;
             }
+            port.beforeSend(step);
             waiting = true;
             sentAt = ms;
             earliest = ms+550;

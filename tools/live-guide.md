@@ -9,3 +9,7 @@
 - 每次只设计下一段，先处理基础承重和高差，再根据现场决定入口、主体、屋顶、内饰和周围道路。把本轮设计写到工作目录下的 local/reply.json，保留设计时读取的 session 和 revision。使用 `node tools/live.mjs reply local/reply.json` 提交。队列成功不等于施工完成。等状态变化后再读新现场，检查实际结果并继续。
 - 请求采用 JSON 对象。session、revision 必须取自观察时的现场，不要在提交时自动换成最新值。message 用中文解释本段和下段。action 为 build、ask 或 done。boxes 为字符串数组。ask 和 done 的数组必须为空。每条放置描述为 `x y z x2 y2 z2 block`，闭区间，必须全为空气且互不重叠。立柱可用 `post x 顶端y z block`，按当前表面高度自动延伸。具体限制见村落工坊使用说明和 Plan.java。
 - 授权不等于用户指定的全部区域都应盖满。停止、用户改变要求、接管、会话或版本变化时，放弃旧结果。禁止将任意服务器命令写入请求。仅在观察到目标实际完成时提交 done。
+
+## 1.4.0 模组建材
+
+现场 context.materials 提供本轮候选。使用 node tools/live.mjs materials 查询当前授权下的完整模组清单，可附加一个筛选词，例如「橡木」或「mcwwindows」。先检查 session 和现场，再结合环境主动选材。tags 是推测用途、材质和色调。使用清单内完整 id，可追加 states 列出的属性，例如 mcwwindows:oak_window2[facing=east]，以本次清单为准。支撑先行，家具放在地面上。不要把本机清单视作服务器写入许可。若超时先核查现场和权限，不盲目重发。
