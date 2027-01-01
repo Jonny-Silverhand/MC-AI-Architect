@@ -1,4 +1,4 @@
-# 村落工坊 · MC_AI_GPT
+# 村落工坊 · MC_AI_Architect
 
 Minecraft Java 1.20.1 / Forge 47.4.10 客户端模组，当前版本 1.3.1。
 
